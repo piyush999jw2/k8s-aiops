@@ -1,6 +1,6 @@
 image:
   repository: acraiopsdevo9bjh.azurecr.io/aiops/workload
-  tag: v1
+  tag: v2
   pullPolicy: IfNotPresent
 
 mongo:
@@ -62,6 +62,7 @@ components:
       limits:   { cpu: 500m, memory: 384Mi }
 
   lag-monitor:
+    metricsPort: 8000
     enabled: true
     replicas: 1
     command: ["python", "lag_monitor.py"]

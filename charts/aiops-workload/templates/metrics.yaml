@@ -1,0 +1,34 @@
+{{- range $name, $c := .Values.components }}
+{{- if and $c.enabled $c.metricsPort }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-metrics
+  labels:
+    app: {{ $name }}
+    {{- include "aiops-workload.labels" $ | nindent 4 }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: metrics
+      port: {{ $c.metricsPort }}
+      targetPort: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}
+  labels:
+    app: {{ $name }}
+    {{- include "aiops-workload.labels" $ | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  endpoints:
+    - port: metrics
+      interval: 30s
+{{- end }}
+{{- end }}

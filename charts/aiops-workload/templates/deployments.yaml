@@ -36,6 +36,11 @@ spec:
         - name: {{ $name }}
           image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          {{- with $c.metricsPort }}
+          ports:
+            - name: metrics
+              containerPort: {{ . }}
+          {{- end }}
           command:
             {{- toYaml $c.command | nindent 12 }}
           {{- with $c.env }}
