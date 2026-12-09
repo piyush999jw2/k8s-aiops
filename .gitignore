@@ -1,0 +1,32 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+crash.log
+*.tfvars
+!example.tfvars
+
+# Keys and secrets
+k8s-key
+k8s-key.pub
+*.pem
+*.key
+.env
+.aiops-secrets
+kubeconfig*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local data and metrics
+metrics/
+*.csv
+*.joblib
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

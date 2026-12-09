@@ -1,0 +1,74 @@
+image:
+  repository: acraiopsdevo9bjh.azurecr.io/aiops/workload
+  tag: v1
+  pullPolicy: IfNotPresent
+
+mongo:
+  secretName: mongo-uri
+
+nodeRole: data
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+components:
+  writer:
+    enabled: true
+    replicas: 1
+    command: ["python", "writer_live.py"]
+    env:
+      WRITER_ID: "writer-1"
+      SCHEDULE: "1440:200"
+    resources:
+      requests: { cpu: 300m, memory: 256Mi }
+      limits:   { cpu: "1",  memory: 512Mi }
+
+  reader:
+    enabled: true
+    replicas: 1
+    command: ["python", "reader.py"]
+    env: {}
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits:   { cpu: 300m, memory: 256Mi }
+
+  deleter:
+    enabled: true
+    replicas: 1
+    command: ["python", "deleter.py"]
+    env:
+      RETENTION_SECONDS: "1800"
+      BATCH_SIZE: "150000"
+    resources:
+      requests: { cpu: 200m, memory: 192Mi }
+      limits:   { cpu: 500m, memory: 384Mi }
+
+  current-deleter:
+    enabled: true
+    replicas: 1
+    command: ["python", "current_deleter.py"]
+    env:
+      RETENTION_SECONDS: "600"
+      BATCH_SIZE: "150000"
+    resources:
+      requests: { cpu: 200m, memory: 192Mi }
+      limits:   { cpu: 500m, memory: 384Mi }
+
+  lag-monitor:
+    enabled: true
+    replicas: 1
+    command: ["python", "lag_monitor.py"]
+    env:
+      CURRENT_RETENTION_SECONDS: "600"
+      RETAINER_RETENTION_SECONDS: "1800"
+      INTERVAL_SECONDS: "10"
+    resources:
+      requests: { cpu: 50m,  memory: 96Mi }
+      limits:   { cpu: 200m, memory: 192Mi }

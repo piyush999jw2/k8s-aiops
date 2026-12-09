@@ -1,0 +1,6 @@
+apiVersion: v2
+name: aiops-workload
+description: MongoDB workload - writer, reader, deleters and lag monitor
+type: application
+version: 0.1.0
+appVersion: "v1"
