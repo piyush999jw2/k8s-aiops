@@ -32,7 +32,7 @@ components:
 
   reader:
     enabled: true
-    replicas: 1
+    replicas: 2
     command: ["python", "reader.py"]
     env: {}
     resources:
