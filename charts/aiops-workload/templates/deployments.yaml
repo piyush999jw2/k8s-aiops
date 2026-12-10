@@ -10,6 +10,8 @@ metadata:
     {{- include "aiops-workload.labels" $ | nindent 4 }}
 spec:
   replicas: {{ $c.replicas | default 1 }}
+  strategy:
+    type: {{ $.Values.updateStrategy | default "RollingUpdate" }}
   selector:
     matchLabels:
       app: {{ $name }}
