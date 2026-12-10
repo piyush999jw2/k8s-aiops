@@ -29,7 +29,7 @@ components:
       WRITER_ID: "writer-1"
       SCHEDULE: "1440:200"
     resources:
-      requests: { cpu: 300m, memory: 256Mi }
+      requests: { cpu: 100m, memory: 256Mi }
       limits:   { cpu: "1",  memory: 512Mi }
 
   reader:
@@ -38,7 +38,7 @@ components:
     command: ["python", "reader.py"]
     env: {}
     resources:
-      requests: { cpu: 100m, memory: 128Mi }
+      requests: { cpu: 50m, memory: 128Mi }
       limits:   { cpu: 300m, memory: 256Mi }
 
   deleter:
@@ -49,7 +49,7 @@ components:
       RETENTION_SECONDS: "1800"
       BATCH_SIZE: "150000"
     resources:
-      requests: { cpu: 200m, memory: 192Mi }
+      requests: { cpu: 50m, memory: 192Mi }
       limits:   { cpu: 500m, memory: 384Mi }
 
   current-deleter:
@@ -60,7 +60,7 @@ components:
       RETENTION_SECONDS: "600"
       BATCH_SIZE: "150000"
     resources:
-      requests: { cpu: 200m, memory: 192Mi }
+      requests: { cpu: 50m, memory: 192Mi }
       limits:   { cpu: 500m, memory: 384Mi }
 
   lag-monitor:
@@ -73,5 +73,5 @@ components:
       RETAINER_RETENTION_SECONDS: "1800"
       INTERVAL_SECONDS: "10"
     resources:
-      requests: { cpu: 50m,  memory: 96Mi }
+      requests: { cpu: 20m, memory: 96Mi }
       limits:   { cpu: 200m, memory: 192Mi }
