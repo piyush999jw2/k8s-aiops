@@ -1,6 +1,6 @@
 image:
   repository: acraiopsdevo9bjh.azurecr.io/aiops/workload
-  tag: v2
+  tag: v3
   pullPolicy: IfNotPresent
 
 mongo:
@@ -22,6 +22,7 @@ containerSecurityContext:
 
 components:
   writer:
+    metricsPort: 8000
     enabled: true
     replicas: 1
     command: ["python", "writer_live.py"]
@@ -33,6 +34,7 @@ components:
       limits:   { cpu: "1",  memory: 512Mi }
 
   reader:
+    metricsPort: 8000
     enabled: true
     replicas: 1
     command: ["python", "reader.py"]
@@ -42,6 +44,7 @@ components:
       limits:   { cpu: 300m, memory: 256Mi }
 
   deleter:
+    metricsPort: 8000
     enabled: true
     replicas: 1
     command: ["python", "deleter.py"]
@@ -53,6 +56,7 @@ components:
       limits:   { cpu: 500m, memory: 384Mi }
 
   current-deleter:
+    metricsPort: 8000
     enabled: true
     replicas: 1
     command: ["python", "current_deleter.py"]
