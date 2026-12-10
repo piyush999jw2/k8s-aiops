@@ -5,6 +5,7 @@ import time
 import csv
 import os
 
+import metrics
 from config import (
     MONGO_URI,
     RETAINER_DATABASE,
@@ -373,6 +374,7 @@ def main():
             )
 
             deleted = result.deleted_count
+            metrics.deleted(collection.database.name, deleted)
             record_delete_batch(deleted, batch_time)
 
             total_deleted += deleted

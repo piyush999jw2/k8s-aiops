@@ -8,6 +8,7 @@ import csv, os, random, time
 from datetime import datetime, timezone
 from bson import ObjectId
 from pymongo import MongoClient
+import metrics
 from config import MONGO_URI, CURRENT_DATABASE, RETAINER_DATABASE, COLLECTION_NAME
 
 WRITER_ID = os.getenv("WRITER_ID", "writer-1")
@@ -66,6 +67,7 @@ def main():
                 if docs:
                     cur.insert_many([d.copy() for d in docs], ordered=False)
                     ret.insert_many([d.copy() for d in docs], ordered=False)
+                    metrics.inserted(cur.database.name, len(docs)); metrics.inserted(ret.database.name, len(docs))
                 dur = time.time() - t0
                 elapsed = time.time() - tick_start
                 achieved = len(docs) / max(elapsed, TICK)

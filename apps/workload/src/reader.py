@@ -5,6 +5,7 @@ import os
 import random
 import time
 
+import metrics
 from config import (
     MONGO_URI,
     RETAINER_DATABASE,
@@ -63,6 +64,7 @@ def main():
                 documents = list(cursor)
 
                 elapsed = time.perf_counter() - start_time
+                metrics.query_latency(elapsed)
 
                 latency_ms = elapsed * 1000
 
