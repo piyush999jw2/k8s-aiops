@@ -1,0 +1,60 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aiops-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: aiops.rules
+      rules:
+        - alert: LagRiskHigh
+          expr: max by (database) (aiops_lag_risk) >= 0.60
+          for: 2m
+          labels:
+            severity: warning
+            team: aiops
+          annotations:
+            summary: 'Model predicts retention lag on {{ $labels.database }} within about 10-20 min (risk {{ $value | humanizePercentage }})'
+            runbook: 'Check MongoDB CPU and dirty cache on the dashboard, and the writer load. If CPU or IOPS are maxed out, reduce load or add capacity; review unused indexes.'
+
+        - alert: DeleteCoverageLow
+          expr: max by (database) (aiops_delete_coverage) < 0.95
+          for: 5m
+          labels:
+            severity: warning
+            team: aiops
+          annotations:
+            summary: 'Deletes falling behind on {{ $labels.database }}: coverage {{ $value | humanizePercentage }}'
+            runbook: 'Check the deleter logs and MongoDB CPU/IOPS. If resources are maxed out, more deleters will not help.'
+
+        - alert: RetentionLagCritical
+          expr: max by (database) (retention_lag_ratio) > 0.10
+          for: 2m
+          labels:
+            severity: critical
+            team: aiops
+          annotations:
+            summary: 'Retention lag on {{ $labels.database }} is {{ $value | humanizePercentage }} of the retention period'
+            runbook: 'Old data is piling up. Check deleters, MongoDB CPU, dirty cache and IOPS; reduce write load; consider removing unused indexes.'
+
+        - alert: PredictorDown
+          expr: max(aiops_predictor_up) == 0 or absent(aiops_predictor_up)
+          for: 5m
+          labels:
+            severity: warning
+            team: aiops
+          annotations:
+            summary: 'The lag prediction service is not producing results'
+            runbook: 'kubectl -n workload logs deploy/predictor ; check Prometheus is reachable.'
+
+        - alert: LagMonitorDown
+          expr: max(retention_monitor_up) == 0 or absent(retention_monitor_up)
+          for: 5m
+          labels:
+            severity: warning
+            team: aiops
+          annotations:
+            summary: 'The retention lag monitor cannot sample MongoDB'
+            runbook: 'kubectl -n workload logs deploy/lag-monitor ; check MongoDB is running.'
