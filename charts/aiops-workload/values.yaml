@@ -28,7 +28,7 @@ components:
     command: ["python", "writer_live.py"]
     env:
       WRITER_ID: "writer-1"
-      SCHEDULE: "1440:200"
+      SCHEDULE: "15:200,20:500,20:800,20:1100,20:1400,25:200"
     resources:
       requests: { cpu: 100m, memory: 256Mi }
       limits:   { cpu: "1",  memory: 512Mi }
