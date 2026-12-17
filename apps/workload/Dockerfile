@@ -1,6 +1,10 @@
 # syntax=docker/dockerfile:1
 FROM python:3.12-slim
 
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
 LABEL org.opencontainers.image.title="aiops-workload" \
       org.opencontainers.image.description="MongoDB writer, reader, deleters and lag monitor"
 
