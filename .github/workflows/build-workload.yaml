@@ -1,0 +1,48 @@
+name: build-workload
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/workload/**"
+      - ".github/workflows/build-workload.yaml"
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write   # allow GitHub to issue the OIDC token
+  contents: read    # allow checkout, nothing more
+
+env:
+  IMAGE: aiops/workload
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Azure login (OIDC, no password)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: ACR login
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Set image tag
+        run: echo "TAG=sha-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Build image
+        run: |
+          docker build \
+            -t ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG} \
+            apps/workload
+
+      - name: Push image
+        run: docker push ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}
+
+      - name: Summary
+        run: echo "Pushed ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
