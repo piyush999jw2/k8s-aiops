@@ -14,6 +14,7 @@ permissions:
 
 env:
   IMAGE: aiops/workload
+  TRIVY_VERSION: "0.77.0"
 
 jobs:
   build-push:
@@ -40,9 +41,20 @@ jobs:
           docker build \
             -t ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG} \
             apps/workload
+            - name: Trivy scan (report only)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:${TRIVY_VERSION} image \
+              --severity CRITICAL,HIGH \
+              --ignore-unfixed \
+              --exit-code 0 \
+              --no-progress \
+              ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}
 
       - name: Push image
         run: docker push ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}
 
       - name: Summary
         run: echo "Pushed ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+
