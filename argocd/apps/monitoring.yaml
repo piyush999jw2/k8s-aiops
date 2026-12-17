@@ -47,10 +47,55 @@ spec:
         alertmanager:
           alertmanagerSpec:
             nodeSelector: { role: platform }
+            secrets: ["alertmanager-smtp"]
             resources:
               requests: { cpu: 20m, memory: 64Mi }
               limits:   { cpu: 100m, memory: 128Mi }
-
+          config:
+            route:
+              receiver: "null"
+              group_by: ["alertname", "database"]
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 4h
+              routes:
+                - receiver: email
+                  matchers: ['team="aiops"']
+            receivers:
+              - name: "null"
+              - name: email
+                email_configs:
+                  - to: "piyushpawar6399@gmail.com"
+                    from: "AIOps Alerts <piyushpawar6399@gmail.com>"
+                    smarthost: "smtp.gmail.com:587"
+                    auth_username: "piyushpawar6399@gmail.com"
+                    auth_password_file: /etc/alertmanager/secrets/alertmanager-smtp/smtp-password
+                    require_tls: true
+                    send_resolved: true
+                    headers:
+                      Subject: '{{ template "aiops.email.subject" . }}'
+                    html: '{{ template "aiops.email.html" . }}'
+            templates:
+              - /etc/alertmanager/config/*.tmpl
+          templateFiles:
+            aiops-email.tmpl: |-
+              {{ define "aiops.email.subject" }}[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}{{ with .CommonLabels.database }} ({{ . }}){{ end }}{{ end }}
+              {{ define "aiops.email.html" }}
+              <h2 style="font-family:Arial;color:{{ if eq .Status "firing" }}#c0392b{{ else }}#27ae60{{ end }}">{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}</h2>
+              <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:Arial;font-size:13px">
+                <tr style="background:#eeeeee"><th>Database</th><th>Severity</th><th>Summary</th><th>Started</th><th>What to check</th></tr>
+                {{ range .Alerts }}
+                <tr>
+                  <td>{{ .Labels.database }}</td>
+                  <td>{{ .Labels.severity }}</td>
+                  <td>{{ .Annotations.summary }}</td>
+                  <td>{{ .StartsAt.Format "2006-01-02 15:04 MST" }}</td>
+                  <td>{{ .Annotations.runbook }}</td>
+                </tr>
+                {{ end }}
+              </table>
+              <p style="font-family:Arial;font-size:12px">Dashboard: Grafana - AIOps - Retention Lag</p>
+              {{ end }}
         grafana:
           nodeSelector: { role: platform }
           admin:
