@@ -61,5 +61,6 @@ module "github_oidc" {
   acr_id              = module.acr.id
   github_repo         = "piyush999jw2/k8s-aiops"
   github_branch       = "main"
+  github_subject_repo = "piyush999jw2@168752419/k8s-aiops@1489662047"
   tags                = local.tags
 }

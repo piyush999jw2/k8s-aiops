@@ -12,7 +12,7 @@ resource "azurerm_federated_identity_credential" "github" {
   parent_id           = azurerm_user_assigned_identity.ci.id
   issuer              = "https://token.actions.githubusercontent.com"
   audience            = ["api://AzureADTokenExchange"]
-  subject             = "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+  subject             = "repo:${coalesce(var.github_subject_repo, var.github_repo)}:ref:refs/heads/${var.github_branch}"
 }
 
 # Allow pushing images to our ACR, nothing else

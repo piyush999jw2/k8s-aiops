@@ -29,3 +29,8 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+variable "github_subject_repo" {
+  description = "Repo part of the OIDC subject as GitHub sends it, e.g. owner@id/repo@id. Defaults to github_repo."
+  type        = string
+  default     = null
+}
