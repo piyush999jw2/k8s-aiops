@@ -79,3 +79,19 @@ components:
     resources:
       requests: { cpu: 20m, memory: 96Mi }
       limits:   { cpu: 200m, memory: 192Mi }
+
+  predictor:
+    enabled: true
+    replicas: 1
+    image: acraiopsdevo9bjh.azurecr.io/aiops/predictor:v1
+    useMongoSecret: false
+    nodeRole: platform
+    command: ["python", "predictor.py"]
+    metricsPort: 8000
+    env:
+      INTERVAL_SECONDS: "30"
+      IOPS_LIMIT: "500"
+      DISK_DEVICE: "sdb"
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits:   { cpu: 500m, memory: 768Mi }

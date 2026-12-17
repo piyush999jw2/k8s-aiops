@@ -21,7 +21,7 @@ spec:
         app: {{ $name }}
         {{- include "aiops-workload.labels" $ | nindent 8 }}
     spec:
-      {{- with $.Values.nodeRole }}
+      {{- with ($c.nodeRole | default $.Values.nodeRole) }}
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -36,7 +36,7 @@ spec:
         {{- toYaml $.Values.podSecurityContext | nindent 8 }}
       containers:
         - name: {{ $name }}
-          image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
+          image: {{ $c.image | default (printf "%s:%s" $.Values.image.repository $.Values.image.tag) | quote }}
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
           {{- with $c.metricsPort }}
           ports:
@@ -52,9 +52,11 @@ spec:
               value: {{ $v | quote }}
             {{- end }}
           {{- end }}
+          {{- if ne (toString $c.useMongoSecret) "false" }}
           envFrom:
             - secretRef:
                 name: {{ $.Values.mongo.secretName }}
+          {{- end }}
           resources:
             {{- toYaml $c.resources | nindent 12 }}
           securityContext:
@@ -62,8 +64,12 @@ spec:
           volumeMounts:
             - name: metrics
               mountPath: /app/metrics
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: metrics
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
 {{- end }}
 {{- end }}
