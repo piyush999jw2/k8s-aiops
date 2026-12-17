@@ -9,12 +9,12 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  id-token: write   # allow GitHub to issue the OIDC token
-  contents: read    # allow checkout, nothing more
+  id-token: write
+  contents: read
 
 env:
   IMAGE: aiops/workload
-  TRIVY_VERSION: "0.77.0"
+  TRIVY_VERSION: "0.77.0"   
 
 jobs:
   build-push:
@@ -41,7 +41,7 @@ jobs:
           docker build \
             -t ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG} \
             apps/workload
-            - name: Trivy scan (report only)
+
       - name: Trivy scan (report only)
         run: |
           docker run --rm \
@@ -58,4 +58,3 @@ jobs:
 
       - name: Summary
         run: echo "Pushed ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
-
