@@ -21,3 +21,7 @@ output "aks_name" {
 output "aks_node_resource_group" {
   value = module.aks.node_resource_group
 }
+
+output "github_ci_client_id" {
+  value = module.github_oidc.client_id
+}

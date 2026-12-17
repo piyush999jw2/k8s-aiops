@@ -52,3 +52,14 @@ module "aks" {
   node_count          = 2
   tags                = local.tags
 }
+
+module "github_oidc" {
+  source              = "../../modules/github-oidc"
+  name                = "id-github-ci"
+  resource_group_name = module.rg.name
+  location            = module.rg.location
+  acr_id              = module.acr.id
+  github_repo         = "piyush999jw2/k8s-aiops"
+  github_branch       = "main"
+  tags                = local.tags
+}
