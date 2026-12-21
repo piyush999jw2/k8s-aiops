@@ -1,0 +1,32 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mongodb-ingress
+  namespace: mongodb
+spec:
+  endpointSelector:
+    matchLabels:
+      app: mongodb
+  ingress:
+    # The app pods that use the database
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: workload
+            app.kubernetes.io/part-of: aiops-workload
+          matchExpressions:
+            - key: app
+              operator: In
+              values: [writer, reader, deleter, current-deleter, lag-monitor]
+      toPorts:
+        - ports:
+            - port: "27017"
+              protocol: TCP
+    # The metrics exporter (read-only user)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus-mongodb-exporter
+      toPorts:
+        - ports:
+            - port: "27017"
+              protocol: TCP
