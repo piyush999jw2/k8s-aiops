@@ -1,6 +1,6 @@
 image:
   repository: acraiopsdevo9bjh.azurecr.io/aiops/workload
-  tag: v3
+  tag: sha-f9eb44d
   pullPolicy: IfNotPresent
 
 mongo:
