@@ -57,7 +57,7 @@ jobs:
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD:/out" \
-            anchore/syft:${SYFT_VERSION} \
+            anchore/syft:v${SYFT_VERSION} \
               docker:${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG} \
               -o spdx-json=/out/sbom.spdx.json
           echo "SBOM packages: $(jq '.packages | length' sbom.spdx.json)" >> "$GITHUB_STEP_SUMMARY"
