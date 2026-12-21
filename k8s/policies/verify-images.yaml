@@ -3,7 +3,7 @@ kind: ImageValidatingPolicy
 metadata:
   name: verify-aiops-images
 spec:
-  validationActions: [Audit]
+  validationActions: [Deny]
   validationConfigurations:
     mutateDigest: false
     verifyDigest: false
@@ -22,7 +22,7 @@ spec:
       matchLabels:
         kubernetes.io/metadata.name: workload
   matchImageReferences:
-    - glob: "acraiopsdevo9bjh.azurecr.io/aiops/*"
+    - glob: "acraiopsdevo9bjh.azurecr.io/aiops/workload*"
   attestors:
     - name: github
       cosign:
