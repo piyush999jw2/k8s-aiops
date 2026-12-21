@@ -4,6 +4,12 @@ metadata:
   name: verify-aiops-images
 spec:
   validationActions: [Audit]
+  validationConfigurations:
+    mutateDigest: false
+    verifyDigest: false
+    required: true
+  credentials:
+    providers: ["azure"]
   webhookConfiguration:
     timeoutSeconds: 30
   matchConstraints:
