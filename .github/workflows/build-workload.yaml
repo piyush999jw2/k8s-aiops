@@ -71,6 +71,32 @@ jobs:
 
       - name: Push image
         run: docker push ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
 
+      - name: Get image digest
+        run: |
+          DIGEST=$(az acr repository show -n ${{ vars.ACR_NAME }} \
+            --image ${IMAGE}:${TAG} --query digest -o tsv)
+          echo "REF=${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}@${DIGEST}" >> "$GITHUB_ENV"
+          echo "Digest: ${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sign image (keyless)
+        run: cosign sign --yes "${REF}"
+
+      - name: Attach SBOM as signed attestation
+        run: |
+          cosign attest --yes \
+            --type spdxjson \
+            --predicate sbom.spdx.json \
+            "${REF}"
+
+      - name: Verify signature
+        run: |
+          cosign verify \
+            --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/build-workload.yaml@refs/heads/main" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "${REF}" > /dev/null
+          echo "Signature verified ✔" >> "$GITHUB_STEP_SUMMARY"
       - name: Summary
         run: echo "Pushed ${{ vars.ACR_NAME }}.azurecr.io/${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
