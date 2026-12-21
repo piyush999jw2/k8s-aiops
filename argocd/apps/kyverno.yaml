@@ -13,6 +13,12 @@ spec:
       valuesObject:
         admissionController:
           replicas: 1
+          podLabels:
+            azure.workload.identity/use: "true"
+          rbac:
+            serviceAccount:
+              annotations:
+                azure.workload.identity/client-id: "1bbe0049-d390-4521-9bca-ea7e338cda4a"
           container:
             resources:
               requests: { cpu: 50m, memory: 128Mi }
