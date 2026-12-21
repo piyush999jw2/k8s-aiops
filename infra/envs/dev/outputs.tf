@@ -25,3 +25,7 @@ output "aks_node_resource_group" {
 output "github_ci_client_id" {
   value = module.github_oidc.client_id
 }
+
+output "kyverno_client_id" {
+  value = module.kyverno_identity.client_id
+}

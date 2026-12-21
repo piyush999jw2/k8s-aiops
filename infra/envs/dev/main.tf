@@ -64,3 +64,16 @@ module "github_oidc" {
   github_subject_repo = "piyush999jw2@168752419/k8s-aiops@1489662047"
   tags                = local.tags
 }
+
+module "kyverno_identity" {
+  source              = "../../modules/workload-identity"
+  name                = "id-kyverno"
+  resource_group_name = module.rg.name
+  location            = module.rg.location
+  oidc_issuer_url     = module.aks.oidc_issuer_url
+  namespace           = "kyverno"
+  service_account     = "kyverno-admission-controller"
+  role                = "AcrPull"
+  role_scope          = module.acr.id
+  tags                = local.tags
+}

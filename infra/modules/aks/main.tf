@@ -30,6 +30,9 @@ resource "azurerm_kubernetes_cluster" "this" {
     node_count      = var.node_count
     vnet_subnet_id  = var.subnet_id
     os_disk_size_gb = 64
+    upgrade_settings {
+      max_surge = "10%"
+    }
   }
 
   identity {
