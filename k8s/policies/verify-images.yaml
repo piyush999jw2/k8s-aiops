@@ -1,0 +1,33 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-aiops-images
+  annotations:
+    policies.kyverno.io/title: Verify AIOps image signatures
+    policies.kyverno.io/description: >-
+      Images from our ACR must be signed (cosign keyless) by the
+      build-workload GitHub Actions workflow on the main branch.
+spec:
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-cosign-keyless
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [workload]
+      verifyImages:
+        - imageReferences:
+            - "acraiopsdevo9bjh.azurecr.io/aiops/*"
+          failureAction: Audit
+          mutateDigest: false
+          verifyDigest: false
+          required: true
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subject: "https://github.com/piyush999jw2/k8s-aiops/.github/workflows/build-workload.yaml@refs/heads/main"
+                    rekor:
+                      url: https://rekor.sigstore.dev
