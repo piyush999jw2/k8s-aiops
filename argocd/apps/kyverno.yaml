@@ -11,6 +11,9 @@ spec:
     targetRevision: "3.10.0"          
     helm:
       valuesObject:
+        features:
+          protectGenerationLabels:
+            enabled: false
         admissionController:
           replicas: 1
           podLabels:
