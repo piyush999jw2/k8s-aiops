@@ -22,7 +22,7 @@ spec:
                 - "/usr/bin/bash"
                 - "/usr/bin/dash"
           matchActions:
-            - action: Post
+            - action: Sigkill
     # Rule B: a sensitive file is accessed
     - call: "security_file_permission"
       syscall: false
@@ -40,4 +40,4 @@ spec:
                 - "/var/run/secrets/kubernetes.io/serviceaccount"
                 - "/run/secrets/kubernetes.io/serviceaccount"
           matchActions:
-            - action: Post
+            - action: Sigkill
