@@ -13,8 +13,8 @@ spec:
       valuesObject:
         tetragon:
           resources:
-            requests: { cpu: 50m, memory: 128Mi }
-            limits: { memory: 512Mi }
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 1Gi }
         tetragonOperator:
           resources:
             requests: { cpu: 10m, memory: 32Mi }
